@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LPMS Mobile">
+<title>Learners' Performance Management System (iOS &amp; Mobile)</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-hover: #1d4ed8;
+    --secondary: #475569;
+    --success: #15803d;
+    --danger: #b91c1c;
+    --warning: #b45309;
+    --warning-bg: #fef3c7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: contain;
+  }
+
+  /* Header */
+  header {
+    background: var(--primary);
+    color: white;
+    padding: calc(0.85rem + var(--safe-top)) calc(1rem + var(--safe-right)) 0.85rem calc(1rem + var(--safe-left));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  header h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.3px; line-height: 1.25; }
+  header p { margin: 0.15rem 0 0; font-size: 0.8rem; opacity: 0.88; }
+
+  .data-controls { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+  /* Sticky Top Navigation (Desktop/Tablet) & Bottom Tab Bar (iPhone/Mobile) */
+  nav {
+    background: white;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  nav button.nav-tab {
+    background: none;
+    border: none;
+    padding: 0.9rem 1rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--secondary);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s;
+    white-space: nowrap;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  nav button.nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* Layout & Cards */
+  main {
+    max-width: 1100px;
+    margin: 1rem auto;
+    padding: 0 calc(0.85rem + var(--safe-right)) calc(1.5rem + var(--safe-bottom)) calc(0.85rem + var(--safe-left));
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 1.15rem;
+    margin-bottom: 1.15rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .card-header h2 { margin: 0; font-size: 1.08rem; color: var(--primary); }
+
+  /* Forms & Inputs (16px font-size prevents Safari auto-zoom) */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 0.9rem;
+  }
+  .form-group { display: flex; flex-direction: column; }
+  label { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; color: var(--secondary); }
+  input, select {
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    min-height: 44px;
+    background: #ffffff;
+    color: var(--text);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23475569' d='M6 8.8L1.2 4l1.1-1.1L6 6.6l3.7-3.7L10.8 4z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    padding-right: 2rem;
+  }
+  input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
+  input[readonly] { background: #e2e8f0; color: #475569; font-weight: 600; }
+
+  /* Touch-Friendly Buttons (min 44px height per Apple HIG) */
+  .btn {
+    padding: 0.65rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .btn:active { opacity: 0.78; transform: scale(0.99); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-secondary { background: var(--secondary); color: white; }
+  .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
+  .btn-sm { padding: 0.45rem 0.75rem; font-size: 0.85rem; min-height: 38px; }
+
+  /* Tables with smooth iOS momentum scroll */
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -0.25rem;
+    padding: 0 0.25rem;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 0.7rem 0.65rem; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; font-weight: 600; color: var(--secondary); white-space: nowrap; }
+
+  /* Alerts & Badges */
+  .alert-warning {
+    background: var(--warning-bg);
+    color: var(--warning);
+    border: 1px solid #f59e0b;
+    padding: 0.75rem 0.9rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .badge {
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-block;
+  }
+  .badge-ok { background: #dcfce7; color: var(--success); }
+  .badge-warn { background: var(--warning-bg); color: var(--warning); }
+
+  /* Touch-Friendly 1-5 Rating Buttons (42px x 42px) */
+  .rate-group { display: flex; gap: 0.35rem; flex-wrap: nowrap; }
+  .rate-btn {
+    width: 42px;
+    height: 42px;
+    border: 1.5px solid var(--border);
+    background: white;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    flex-shrink: 0;
+  }
+  .rate-btn:active { transform: scale(0.95); }
+  .rate-btn.selected {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  /* Criteria Builder Row */
+  .criteria-row {
+    display: grid;
+    grid-template-columns: 64px 1fr 95px 44px;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.6rem;
+  }
+
+  /* Record Grading Card */
+  .record-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: #ffffff;
+  }
+  .record-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .record-score-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    width: 100%;
+  }
+  .record-total {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  /* Mobile Criterion Card Stack (replaces wide table on iPhone screens) */
+  .crit-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .crit-mobile-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.75rem;
+  }
+  .crit-mobile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .crit-mobile-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* iPhone / Small Screen Adaptations */
+  @media (max-width: 640px) {
+    header { padding: calc(0.75rem + var(--safe-top)) 0.9rem 0.75rem; }
+    header h1 { font-size: 1.02rem; }
+    .btn-block-mobile { width: 100%; }
+    .criteria-row {
+      grid-template-columns: 56px 1fr 86px 44px;
+      gap: 0.4rem;
+    }
+    .criteria-row input { padding: 0.55rem 0.5rem; }
+  }
+
+  @media (min-width: 641px) {
+    .record-score-box { width: auto; justify-content: flex-end; }
+  }
+
+  @media print {
+    header, nav, .no-print { display: none !important; }
+    body { background: white; }
+    .card { box-shadow: none; border: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>LEARNERS' PERFORMANCE MANAGEMENT</h1>
+    <p>Mobile &amp; iOS Ready • Auto-Saved Locally</p>
+  </div>
+  <div class="data-controls no-print">
+    <button type="button" class="btn btn-outline btn-sm" id="btnExportBackup">Backup / Share</button>
+    <button type="button" class="btn btn-outline btn-sm" id="btnTriggerImport">Restore</button>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+  </div>
+</header>
+
+<nav class="no-print" id="mainNav">
+  <button type="button" class="nav-tab active" data-tab="grading">1. Grading</button>
+  <button type="button" class="nav-tab" data-tab="activities">2. Activities</button>
+  <button type="button" class="nav-tab" data-tab="learners">3. Learners</button>
+  <button type="button" class="nav-tab" data-tab="gradesheet">4. Grade Sheet</button>
+</nav>
+
+<main>
+
+  <!-- TAB 1: GRADING & LEARNER ACTIVITY RECORDS -->
+  <section id="tab-grading" class="tab-content active">
+    <div class="card">
+      <div class="card-header">
+        <h2>Assign Activity to Learner(s)</h2>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="assignActivitySelect">Select Activity Template</label>
+          <select id="assignActivitySelect"></select>
+        </div>
+        <div class="form-group">
+          <label for="assignLearnerSelect">Select Learner (Single Assignment)</label>
+          <select id="assignLearnerSelect"></select>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary btn-block-mobile" id="btnAssignSingle">Assign to Selected Learner</button>
+        <button type="button" class="btn btn-success btn-block-mobile" id="btnAssignBulk">Bulk Clone: Assign to ALL Learners</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Learner Records &amp; 1–5 Rating</h2>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; width:100%;">
+          <select id="filterLearner" style="flex:1; min-width:140px;">
+            <option value="ALL">All Learners</option>
+          </select>
+          <select id="filterActivity" style="flex:1; min-width:140px;">
+            <option value="ALL">All Activities</option>
+          </select>
+        </div>
+      </div>
+      <div id="recordsContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ACTIVITY TEMPLATES & CRITERIA -->
+  <section id="tab-activities" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <h2 id="activityFormTitle">Create Activity Template</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="cancelActivityEditBtn" style="display:none;">Cancel Edit</button>
+      </div>
+
+      <input type="hidden" id="editingActivityId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="actNumber">Activity Number (Auto PK)</label>
+          <input type="text" id="actNumber" readonly>
+        </div>
+        <div class="form-group">
+          <label for="actName">Activity Name *</label>
+          <input type="text" id="actName" placeholder="e.g., Oral Presentation">
+        </div>
+        <div class="form-group">
+          <label for="actMaxScore">Maximum Score *</label>
+          <input type="number" id="actMaxScore" value="100" min="1" step="any" inputmode="decimal">
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem; flex-wrap:wrap; gap:0.4rem;">
+          <label style="margin:0; font-size:0.92rem; color:var(--text);">Criteria (1–5 Rating Scale)</label>
+          <div>
+            Total: <span id="totalPercentBadge" class="badge badge-warn">0%</span>
+          </div>
+        </div>
+
+        <div id="percentWarning" class="alert-warning">
+          Warning: Total criteria percentage must equal 100% (Currently <span id="warnPercentVal">0</span>%).
+        </div>
+
+        <div class="criteria-row" style="font-weight:600; font-size:0.78rem; color:var(--secondary);">
+          <div>No.</div>
+          <div>Criteria Name</div>
+          <div>Weight %</div>
+          <div></div>
+        </div>
+        <div id="criteriaListBuilder"></div>
+
+        <button type="button" class="btn btn-outline btn-sm" id="btnAddCriteria" style="margin-top:0.4rem;">+ Add Criteria</button>
+      </div>
+
+      <div style="margin-top: 1.25rem; padding-top: 0.9rem; border-top: 1px solid var(--border);">
+        <button type="button" class="btn btn-primary btn-block-mobile" id="btnSaveActivity">Save Activity Template</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Saved Activity Templates</h2>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Act. No.</th>
+              <th>Activity Name</th>
+              <th>Max</th>
+              <th>Criteria</th>
+              <th>Total %</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="activitiesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LEARNERS DIRECTORY -->
+  <section id="tab-learners" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <h2 id="learnerFormTitle">Add New Learner</h2>
+        <button type="button" class="btn btn-outline btn-sm" id="cancelLearnerEditBtn" style="display:none;">Cancel Edit</button>
+      </div>
+
+      <input type="hidden" id="editingLearnerPK">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="studentNumber">Student Number (Auto PK)</label>
+          <input type="text" id="studentNumber" readonly>
+        </div>
+        <div class="form-group">
+          <label for="lastName">Last Name *</label>
+          <input type="text" id="lastName" placeholder="e.g., Dela Cruz" autocapitalize="words">
+        </div>
+        <div class="form-group">
+          <label for="firstName">First Name *</label>
+          <input type="text" id="firstName" placeholder="e.g., Juan" autocapitalize="words">
+        </div>
+        <div class="form-group">
+          <label for="middleName">Middle Name</label>
+          <input type="text" id="middleName" placeholder="e.g., Santos" autocapitalize="words">
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block-mobile" id="btnSaveLearner">Save Learner Record</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Registered Learners (<span id="learnerCount">0</span>)</h2>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Student No.</th>
+              <th>Last Name</th>
+              <th>First Name</th>
+              <th>Middle Name</th>
+              <th>Activities</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="learnersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: CLASS SUMMARY GRADE SHEET -->
+  <section id="tab-gradesheet" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <h2>Class Summary Grade Sheet</h2>
+        <div class="no-print" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-success btn-sm" id="btnExportCSV">Export / Share CSV</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnPrintSheet">Print / Save PDF</button>
+        </div>
+      </div>
+      <div class="table-responsive" id="gradeSheetContainer"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function() {
+  // --- STATE & SAFE STORAGE ---
+  const STORAGE_KEY = 'lpms_data_v1';
+  let memoryFallback = null;
+  let appData = {
+    learners: [],   // { studentNumber, lastName, firstName, middleName }
+    activities: [], // { id, activityNumber, activityName, maxScore, criteria: [{ criteriaNo, criteriaName, percentage }] }
+    records: []     // { id, studentNumber, activityId, activityNumber, activityName, maxScore, totalScore, criteria: [{ criteriaNo, criteriaName, percentage, rating, score }] }
+  };
+
+  function getStoredString() {
+    try {
+      return window.localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+      return memoryFallback;
+    }
+  }
+
+  function setStoredString(val) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, val);
+    } catch (e) {
+      memoryFallback = val;
+    }
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // --- SYSTEM-GENERATED PRIMARY KEYS ---
+  function generateNextStudentNumber() {
+    const year = new Date().getFullYear();
+    const prefix = year + '-';
+    let maxSeq = 0;
+    appData.learners.forEach(function(l) {
+      if (l.studentNumber && l.studentNumber.startsWith(prefix)) {
+        const numPart = parseInt(l.studentNumber.slice(prefix.length), 10);
+        if (!isNaN(numPart) && numPart > maxSeq) {
+          maxSeq = numPart;
+        }
+      }
+    });
+    let candidate;
+    do {
+      maxSeq++;
+      candidate = prefix + String(maxSeq).padStart(4, '0');
+    } while (appData.learners.some(function(l) { return l.studentNumber === candidate; }));
+    return candidate;
+  }
+
+  function generateNextActivityNumber() {
+    const prefix = 'ACT-';
+    let maxSeq = 0;
+    appData.activities.forEach(function(a) {
+      if (a.activityNumber && a.activityNumber.startsWith(prefix)) {
+        const numPart = parseInt(a.activityNumber.slice(prefix.length), 10);
+        if (!isNaN(numPart) && numPart > maxSeq) {
+          maxSeq = numPart;
+        }
+      }
+    });
+    let candidate;
+    do {
+      maxSeq++;
+      candidate = prefix + String(maxSeq).padStart(3, '0');
+    } while (appData.activities.some(function(a) { return a.activityNumber === candidate; }));
+    return candidate;
+  }
+
+  function generateRecordId() {
+    return 'REC-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+  }
+
+  function loadData() {
+    const saved = getStoredString();
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.learners) && Array.isArray(parsed.activities) && Array.isArray(parsed.records)) {
+          appData = parsed;
+        }
+      } catch (e) {
+        console.error('Failed to parse saved data:', e);
+      }
+    }
+  }
+
+  function saveData() {
+    setStoredString(JSON.stringify(appData));
+    refreshAllUI();
+  }
+
+  // --- NAVIGATION ---
+  function switchTab(tabId) {
+    const sections = document.querySelectorAll('.tab-content');
+    for (let i = 0; i < sections.length; i++) {
+      sections[i].classList.remove('active');
+    }
+    const navButtons = document.querySelectorAll('#mainNav .nav-tab');
+    for (let i = 0; i < navButtons.length; i++) {
+      if (navButtons[i].getAttribute('data-tab') === tabId) {
+        navButtons[i].classList.add('active');
+      } else {
+        navButtons[i].classList.remove('active');
+      }
+    }
+    const target = document.getElementById('tab-' + tabId);
+    if (target) {
+      target.classList.add('active');
+    }
+    refreshAllUI();
+  }
+
+  // --- LEARNERS CRUD ---
+  function saveLearner() {
+    const pkEdit = document.getElementById('editingLearnerPK').value;
+    const lastName = document.getElementById('lastName').value.trim();
+    const firstName = document.getElementById('firstName').value.trim();
+    const middleName = document.getElementById('middleName').value.trim();
+
+    if (!lastName || !firstName) {
+      alert('Last Name and First Name are required.');
+      return;
+    }
+
+    if (pkEdit) {
+      const idx = appData.learners.findIndex(function(l) { return l.studentNumber === pkEdit; });
+      if (idx !== -1) {
+        appData.learners[idx] = { studentNumber: pkEdit, lastName: lastName, firstName: firstName, middleName: middleName };
+      }
+    } else {
+      const generatedStudentNumber = generateNextStudentNumber();
+      appData.learners.push({
+        studentNumber: generatedStudentNumber,
+        lastName: lastName,
+        firstName: firstName,
+        middleName: middleName
+      });
+    }
+
+    resetLearnerForm();
+    saveData();
+  }
+
+  function editLearner(studentNumber) {
+    const l = appData.learners.find(function(x) { return x.studentNumber === studentNumber; });
+    if (!l) return;
+    document.getElementById('editingLearnerPK').value = l.studentNumber;
+    document.getElementById('studentNumber').value = l.studentNumber;
+    document.getElementById('lastName').value = l.lastName;
+    document.getElementById('firstName').value = l.firstName;
+    document.getElementById('middleName').value = l.middleName || '';
+    document.getElementById('learnerFormTitle').innerText = 'Edit Learner Record';
+    document.getElementById('cancelLearnerEditBtn').style.display = 'inline-block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteLearner(studentNumber) {
+    if (!confirm('Delete learner ' + studentNumber + ' and all their activity records?')) return;
+    appData.learners = appData.learners.filter(function(l) { return l.studentNumber !== studentNumber; });
+    appData.records = appData.records.filter(function(r) { return r.studentNumber !== studentNumber; });
+    if (document.getElementById('editingLearnerPK').value === studentNumber) {
+      resetLearnerForm();
+    }
+    saveData();
+  }
+
+  function resetLearnerForm() {
+    document.getElementById('editingLearnerPK').value = '';
+    document.getElementById('studentNumber').value = generateNextStudentNumber();
+    document.getElementById('lastName').value = '';
+    document.getElementById('firstName').value = '';
+    document.getElementById('middleName').value = '';
+    document.getElementById('learnerFormTitle').innerText = 'Add New Learner';
+    document.getElementById('cancelLearnerEditBtn').style.display = 'none';
+  }
+
+  // --- ACTIVITY TEMPLATES & CRITERIA ---
+  function reindexCriteriaNumbers() {
+    const rows = document.querySelectorAll('#criteriaListBuilder .criteria-row');
+    for (let i = 0; i < rows.length; i++) {
+      const noInput = rows[i].querySelector('.crit-no');
+      if (noInput) {
+        noInput.value = String(i + 1);
+      }
+    }
+  }
+
+  function addCriteriaRow(no, name, pct) {
+    if (name === undefined) name = '';
+    if (pct === undefined) pct = '';
+
+    const container = document.getElementById('criteriaListBuilder');
+    const nextNo = (no !== undefined && no !== '') ? no : (container.children.length + 1);
+    const row = document.createElement('div');
+    row.className = 'criteria-row';
+
+    const inputNo = document.createElement('input');
+    inputNo.type = 'text';
+    inputNo.className = 'crit-no';
+    inputNo.value = nextNo;
+    inputNo.readOnly = true;
+
+    const inputName = document.createElement('input');
+    inputName.type = 'text';
+    inputName.className = 'crit-name';
+    inputName.value = name;
+    inputName.placeholder = 'Criteria Name';
+
+    const inputPct = document.createElement('input');
+    inputPct.type = 'number';
+    inputPct.className = 'crit-pct';
+    inputPct.value = pct;
+    inputPct.min = '0';
+    inputPct.max = '100';
+    inputPct.step = 'any';
+    inputPct.inputMode = 'decimal';
+    inputPct.placeholder = '%';
+    inputPct.addEventListener('input', updateCriteriaTotal);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn btn-danger btn-sm';
+    delBtn.style.minHeight = '44px';
+    delBtn.innerText = 'X';
+    delBtn.addEventListener('click', function() {
+      row.remove();
+      reindexCriteriaNumbers();
+      updateCriteriaTotal();
+    });
+
+    row.appendChild(inputNo);
+    row.appendChild(inputName);
+    row.appendChild(inputPct);
+    row.appendChild(delBtn);
+
+    container.appendChild(row);
+    updateCriteriaTotal();
+  }
+
+  function updateCriteriaTotal() {
+    const inputs = document.querySelectorAll('#criteriaListBuilder .crit-pct');
+    let sum = 0;
+    for (let i = 0; i < inputs.length; i++) {
+      sum += parseFloat(inputs[i].value) || 0;
+    }
+    sum = Math.round(sum * 100) / 100;
+
+    const badge = document.getElementById('totalPercentBadge');
+    const warnBox = document.getElementById('percentWarning');
+    badge.innerText = sum + '%';
+    document.getElementById('warnPercentVal').innerText = sum;
+
+    if (sum === 100) {
+      badge.className = 'badge badge-ok';
+      warnBox.style.display = 'none';
+    } else {
+      badge.className = 'badge badge-warn';
+      warnBox.style.display = 'flex';
+    }
+    return sum;
+  }
+
+  function saveActivityTemplate() {
+    const editId = document.getElementById('editingActivityId').value;
+    const activityName = document.getElementById('actName').value.trim();
+    const maxScore = parseFloat(document.getElementById('actMaxScore').value);
+
+    if (!activityName || isNaN(maxScore) || maxScore <= 0) {
+      alert('Please enter a valid Activity Name and Maximum Score.');
+      return;
+    }
+
+    const rows = document.querySelectorAll('#criteriaListBuilder .criteria-row');
+    if (rows.length === 0) {
+      alert('Please add at least one criterion.');
+      return;
+    }
+
+    const criteria = [];
+    let totalPct = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const cNo = String(i + 1);
+      const cName = r.querySelector('.crit-name').value.trim();
+      const cPct = parseFloat(r.querySelector('.crit-pct').value);
+      if (!cName || isNaN(cPct) || cPct <= 0) {
+        alert('All criteria must have a Criteria Name and Percentage greater than 0.');
+        return;
+      }
+      totalPct += cPct;
+      criteria.push({ criteriaNo: cNo, criteriaName: cName, percentage: cPct });
+    }
+
+    totalPct = Math.round(totalPct * 100) / 100;
+    if (totalPct !== 100) {
+      if (!confirm('Warning: Criteria percentages currently total ' + totalPct + '% instead of 100%. Save anyway?')) {
+        return;
+      }
+    }
+
+    if (editId) {
+      const idx = appData.activities.findIndex(function(a) { return a.id === editId; });
+      if (idx !== -1) {
+        const existingActNo = appData.activities[idx].activityNumber;
+        appData.activities[idx] = {
+          id: editId,
+          activityNumber: existingActNo,
+          activityName: activityName,
+          maxScore: maxScore,
+          criteria: criteria
+        };
+      }
+    } else {
+      const generatedActNo = generateNextActivityNumber();
+      appData.activities.push({
+        id: generatedActNo,
+        activityNumber: generatedActNo,
+        activityName: activityName,
+        maxScore: maxScore,
+        criteria: criteria
+      });
+    }
+
+    resetActivityForm();
+    saveData();
+  }
+
+  function editActivityTemplate(id) {
+    const act = appData.activities.find(function(a) { return a.id === id; });
+    if (!act) return;
+    document.getElementById('editingActivityId').value = act.id;
+    document.getElementById('actNumber').value = act.activityNumber;
+    document.getElementById('actName').value = act.activityName;
+    document.getElementById('actMaxScore').value = act.maxScore;
+
+    const container = document.getElementById('criteriaListBuilder');
+    container.innerHTML = '';
+    act.criteria.forEach(function(c, idx) {
+      addCriteriaRow(String(idx + 1), c.criteriaName, c.percentage);
+    });
+
+    document.getElementById('activityFormTitle').innerText = 'Edit Activity Template';
+    document.getElementById('cancelActivityEditBtn').style.display = 'inline-block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteActivityTemplate(id) {
+    if (!confirm('Delete this activity template? (Existing graded learner records will remain intact.)')) return;
+    appData.activities = appData.activities.filter(function(a) { return a.id !== id; });
+    if (document.getElementById('editingActivityId').value === id) {
+      resetActivityForm();
+    }
+    saveData();
+  }
+
+  function resetActivityForm() {
+    document.getElementById('editingActivityId').value = '';
+    document.getElementById('actNumber').value = generateNextActivityNumber();
+    document.getElementById('actName').value = '';
+    document.getElementById('actMaxScore').value = '100';
+    document.getElementById('criteriaListBuilder').innerHTML = '';
+    addCriteriaRow('1', '', '');
+    document.getElementById('activityFormTitle').innerText = 'Create Activity Template';
+    document.getElementById('cancelActivityEditBtn').style.display = 'none';
+  }
+
+  // --- CLONING & GRADING LOGIC ---
+  function cloneActivityForLearner(activity, studentNumber) {
+    const exists = appData.records.some(function(r) {
+      return r.studentNumber === studentNumber && r.activityId === activity.id;
+    });
+    if (exists) return false;
+
+    const clonedCriteria = activity.criteria.map(function(c, idx) {
+      return {
+        criteriaNo: c.criteriaNo || String(idx + 1),
+        criteriaName: c.criteriaName,
+        percentage: c.percentage,
+        rating: null,
+        score: 0
+      };
+    });
+
+    appData.records.push({
+      id: generateRecordId(),
+      studentNumber: studentNumber,
+      activityId: activity.id,
+      activityNumber: activity.activityNumber,
+      activityName: activity.activityName,
+      maxScore: activity.maxScore,
+      totalScore: 0,
+      criteria: clonedCriteria
+    });
+    return true;
+  }
+
+  function assignToSingleLearner() {
+    const actId = document.getElementById('assignActivitySelect').value;
+    const studentNo = document.getElementById('assignLearnerSelect').value;
+    if (!actId || !studentNo) {
+      alert('Please select both an Activity Template and a Learner.');
+      return;
+    }
+    const act = appData.activities.find(function(a) { return a.id === actId; });
+    if (!act) return;
+    if (!cloneActivityForLearner(act, studentNo)) {
+      alert('This activity is already assigned to the selected learner.');
+      return;
+    }
+    saveData();
+  }
+
+  function bulkAssignToAllLearners() {
+    const actId = document.getElementById('assignActivitySelect').value;
+    if (!actId) {
+      alert('Please select an Activity Template first.');
+      return;
+    }
+    if (appData.learners.length === 0) {
+      alert('No learners registered yet. Add learners in the Learners tab first.');
+      return;
+    }
+    const act = appData.activities.find(function(a) { return a.id === actId; });
+    if (!act) return;
+    let addedCount = 0;
+    appData.learners.forEach(function(l) {
+      if (cloneActivityForLearner(act, l.studentNumber)) addedCount++;
+    });
+
+    if (addedCount === 0) {
+      alert('All registered learners already have this activity assigned.');
+    } else {
+      alert('Successfully cloned "' + act.activityName + '" to ' + addedCount + ' learner(s).');
+      saveData();
+    }
+  }
+
+  function setCriterionRating(recordId, critIndex, rating) {
+    const rec = appData.records.find(function(r) { return r.id === recordId; });
+    if (!rec) return;
+
+    const crit = rec.criteria[critIndex];
+    crit.rating = rating;
+
+    const maxCritPoints = rec.maxScore * (crit.percentage / 100);
+    crit.score = Math.round((maxCritPoints * (rating / 5)) * 100) / 100;
+
+    const sum = rec.criteria.reduce(function(acc, c) { return acc + (c.score || 0); }, 0);
+    rec.totalScore = Math.round(sum * 100) / 100;
+
+    saveData();
+  }
+
+  function deleteRecord(recordId) {
+    if (!confirm('Delete this graded activity record?')) return;
+    appData.records = appData.records.filter(function(r) { return r.id !== recordId; });
+    saveData();
+  }
+
+  // --- UI RENDERING ---
+  function refreshAllUI() {
+    if (!document.getElementById('editingLearnerPK').value) {
+      document.getElementById('studentNumber').value = generateNextStudentNumber();
+    }
+    if (!document.getElementById('editingActivityId').value) {
+      document.getElementById('actNumber').value = generateNextActivityNumber();
+    }
+
+    renderDropdowns();
+    renderLearnersTable();
+    renderActivitiesTable();
+    renderRecords();
+    renderGradeSheet();
+  }
+
+  function renderDropdowns() {
+    const sortedLearners = [...appData.learners].sort(function(a, b) {
+      return a.lastName.localeCompare(b.lastName);
+    });
+
+    const assignL = document.getElementById('assignLearnerSelect');
+    const prevAssignL = assignL.value;
+    assignL.innerHTML = '<option value="">-- Choose Learner --</option>' +
+      sortedLearners.map(function(l) {
+        return '<option value="' + escapeHtml(l.studentNumber) + '">' + escapeHtml(l.lastName) + ', ' + escapeHtml(l.firstName) + ' (' + escapeHtml(l.studentNumber) + ')</option>';
+      }).join('');
+    assignL.value = prevAssignL;
+
+    const assignA = document.getElementById('assignActivitySelect');
+    const prevAssignA = assignA.value;
+    assignA.innerHTML = '<option value="">-- Choose Activity --</option>' +
+      appData.activities.map(function(a) {
+        return '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(a.activityNumber) + ': ' + escapeHtml(a.activityName) + ' (Max: ' + a.maxScore + ')</option>';
+      }).join('');
+    assignA.value = prevAssignA;
+
+    const filterL = document.getElementById('filterLearner');
+    const prevFilterL = filterL.value;
+    filterL.innerHTML = '<option value="ALL">All Learners</option>' +
+      sortedLearners.map(function(l) {
+        return '<option value="' + escapeHtml(l.studentNumber) + '">' + escapeHtml(l.lastName) + ', ' + escapeHtml(l.firstName) + '</option>';
+      }).join('');
+    filterL.value = prevFilterL || 'ALL';
+
+    const filterA = document.getElementById('filterActivity');
+    const prevFilterA = filterA.value;
+    filterA.innerHTML = '<option value="ALL">All Activities</option>' +
+      appData.activities.map(function(a) {
+        return '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(a.activityNumber) + ': ' + escapeHtml(a.activityName) + '</option>';
+      }).join('');
+    filterA.value = prevFilterA || 'ALL';
+  }
+
+  function renderLearnersTable() {
+    document.getElementById('learnerCount').innerText = appData.learners.length;
+    const tbody = document.getElementById('learnersTableBody');
+    const sorted = [...appData.learners].sort(function(a, b) {
+      return a.lastName.localeCompare(b.lastName);
+    });
+
+    if (sorted.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:1.25rem;">No learners added yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = sorted.map(function(l) {
+      const count = appData.records.filter(function(r) { return r.studentNumber === l.studentNumber; }).length;
+      const safeSN = escapeHtml(l.studentNumber);
+      return '<tr>' +
+        '<td><strong>' + safeSN + '</strong></td>' +
+        '<td>' + escapeHtml(l.lastName) + '</td>' +
+        '<td>' + escapeHtml(l.firstName) + '</td>' +
+        '<td>' + escapeHtml(l.middleName || '-') + '</td>' +
+        '<td>' + count + '</td>' +
+        '<td style="white-space:nowrap;">' +
+          '<button type="button" class="btn btn-outline btn-sm" data-action="edit-learner" data-id="' + safeSN + '">Edit</button> ' +
+          '<button type="button" class="btn btn-danger btn-sm" data-action="delete-learner" data-id="' + safeSN + '">Delete</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function renderActivitiesTable() {
+    const tbody = document.getElementById('activitiesTableBody');
+    if (appData.activities.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:1.25rem;">No activity templates created yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = appData.activities.map(function(a) {
+      const totalPct = Math.round(a.criteria.reduce(function(s, c) { return s + c.percentage; }, 0) * 100) / 100;
+      const critList = a.criteria.map(function(c) {
+        return escapeHtml(c.criteriaNo) + '. ' + escapeHtml(c.criteriaName) + ' (' + c.percentage + '%)';
+      }).join('<br>');
+      const safeId = escapeHtml(a.id);
+      return '<tr>' +
+        '<td><strong>' + escapeHtml(a.activityNumber) + '</strong></td>' +
+        '<td>' + escapeHtml(a.activityName) + '</td>' +
+        '<td>' + a.maxScore + '</td>' +
+        '<td>' + critList + '</td>' +
+        '<td><span class="badge ' + (totalPct === 100 ? 'badge-ok' : 'badge-warn') + '">' + totalPct + '%</span></td>' +
+        '<td style="white-space:nowrap;">' +
+          '<button type="button" class="btn btn-outline btn-sm" data-action="edit-activity" data-id="' + safeId + '">Edit</button> ' +
+          '<button type="button" class="btn btn-danger btn-sm" data-action="delete-activity" data-id="' + safeId + '">Delete</button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function renderRecords() {
+    const container = document.getElementById('recordsContainer');
+    const fLearner = document.getElementById('filterLearner').value;
+    const fAct = document.getElementById('filterActivity').value;
+
+    const filtered = appData.records.filter(function(r) {
+      if (fLearner !== 'ALL' && r.studentNumber !== fLearner) return false;
+      if (fAct !== 'ALL' && r.activityId !== fAct) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<p style="text-align:center; color:#64748b; padding:1.25rem;">No assigned activity records found. Use the panel above to assign an activity to one or all learners.</p>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(function(rec) {
+      const learner = appData.learners.find(function(l) { return l.studentNumber === rec.studentNumber; });
+      const learnerName = learner
+        ? escapeHtml(learner.lastName) + ', ' + escapeHtml(learner.firstName) + (learner.middleName ? ' ' + escapeHtml(learner.middleName) : '')
+        : escapeHtml(rec.studentNumber);
+      const pctEarned = rec.maxScore > 0 ? Math.round((rec.totalScore / rec.maxScore) * 10000) / 100 : 0;
+      const safeRecId = escapeHtml(rec.id);
+
+      const critCardsHtml = rec.criteria.map(function(c, idx) {
+        const maxPts = Math.round((rec.maxScore * (c.percentage / 100)) * 100) / 100;
+        const buttons = [1, 2, 3, 4, 5].map(function(num) {
+          return '<button type="button" class="rate-btn ' + (c.rating === num ? 'selected' : '') + '" data-action="rate" data-rec="' + safeRecId + '" data-idx="' + idx + '" data-val="' + num + '">' + num + '</button>';
+        }).join('');
+
+        return '<div class="crit-mobile-item">' +
+          '<div class="crit-mobile-top">' +
+            '<div><strong>' + escapeHtml(c.criteriaNo) + '. ' + escapeHtml(c.criteriaName) + '</strong></div>' +
+            '<div style="font-size:0.82rem; color:var(--secondary); white-space:nowrap;">Weight: ' + c.percentage + '%</div>' +
+          '</div>' +
+          '<div class="crit-mobile-bottom">' +
+            '<div class="rate-group">' + buttons + '</div>' +
+            '<div style="font-size:0.95rem;">Score: <strong>' + c.score + '</strong> / ' + maxPts + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      return '<div class="record-card">' +
+        '<div class="record-header">' +
+          '<div>' +
+            '<div style="font-size:1.05rem;"><strong>' + learnerName + '</strong> <span style="color:#64748b; font-size:0.88rem;">(' + escapeHtml(rec.studentNumber) + ')</span></div>' +
+            '<div style="color:var(--secondary); font-size:0.88rem; margin-top:0.2rem;">' + escapeHtml(rec.activityNumber) + ': ' + escapeHtml(rec.activityName) + '</div>' +
+          '</div>' +
+          '<div class="record-score-box">' +
+            '<div>' +
+              '<div style="font-size:0.72rem; color:var(--secondary); font-weight:700;">TOTAL SCORE</div>' +
+              '<div class="record-total">' + rec.totalScore + ' / ' + rec.maxScore + ' <span style="font-size:0.88rem; font-weight:600;">(' + pctEarned + '%)</span></div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-action="delete-record" data-id="' + safeRecId + '">Delete</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="crit-mobile-list">' + critCardsHtml + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderGradeSheet() {
+    const container = document.getElementById('gradeSheetContainer');
+    const sortedLearners = [...appData.learners].sort(function(a, b) {
+      return a.lastName.localeCompare(b.lastName);
+    });
+
+    if (sortedLearners.length === 0) {
+      container.innerHTML = '<p style="text-align:center; color:#64748b; padding:1.25rem;">Add learners to generate the class summary grade sheet.</p>';
+      return;
+    }
+
+    const acts = appData.activities;
+    const totalPossibleOverall = acts.reduce(function(sum, a) { return sum + a.maxScore; }, 0);
+
+    const actHeaders = acts.map(function(a) {
+      return '<th>' + escapeHtml(a.activityNumber) + '<br><small style="font-weight:400;">' + escapeHtml(a.activityName) + ' (' + a.maxScore + ')</small></th>';
+    }).join('');
+
+    const bodyRows = sortedLearners.map(function(l) {
+      let studentTotal = 0;
+      const cells = acts.map(function(a) {
+        const rec = appData.records.find(function(r) {
+          return r.studentNumber === l.studentNumber && r.activityId === a.id;
+        });
+        if (rec) {
+          studentTotal += rec.totalScore;
+          return '<td>' + rec.totalScore + '</td>';
+        }
+        return '<td style="color:#94a3b8;">&mdash;</td>';
+      }).join('');
+
+      studentTotal = Math.round(studentTotal * 100) / 100;
+      const overallPct = totalPossibleOverall > 0 ? Math.round((studentTotal / totalPossibleOverall) * 10000) / 100 : 0;
+
+      return '<tr>' +
+        '<td>' + escapeHtml(l.studentNumber) + '</td>' +
+        '<td><strong>' + escapeHtml(l.lastName) + ', ' + escapeHtml(l.firstName) + '</strong> ' + escapeHtml(l.middleName || '') + '</td>' +
+        cells +
+        '<td><strong>' + studentTotal + '</strong></td>' +
+        '<td><span class="badge badge-ok">' + overallPct + '%</span></td>' +
+      '</tr>';
+    }).join('');
+
+    container.innerHTML = '<table id="summaryTable">' +
+      '<thead>' +
+        '<tr>' +
+          '<th>Student No.</th>' +
+          '<th>Learner Name</th>' +
+          actHeaders +
+          '<th>Overall Total<br><small style="font-weight:400;">(Max: ' + totalPossibleOverall + ')</small></th>' +
+          '<th>Overall %</th>' +
+        '</tr>' +
+      '</thead>' +
+      '<tbody>' + bodyRows + '</tbody>' +
+    '</table>';
+  }
+
+  // --- iOS-COMPATIBLE FILE EXPORT & SHARE ---
+  function shareOrDownloadFile(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    // Use iOS Web Share API with File object if supported (opens native iOS Share Sheet -> Save to Files / AirDrop / Mail)
+    if (navigator.canShare && typeof File !== 'undefined') {
+      try {
+        const file = new File([blob], filename, { type: mimeType });
+        if (navigator.canShare({ files: [file] })) {
+          navigator.share({
+            files: [file],
+            title: filename
+          }).catch(function(err) {
+            if (err && err.name !== 'AbortError') {
+              fallbackDownload(blob, filename);
+            }
+          });
+          return;
+        }
+      } catch (e) {
+        // Fallback to standard blob download
+      }
+    }
+    fallbackDownload(blob, filename);
+  }
+
+  function fallbackDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
+
+  function exportBackup() {
+    const filename = 'LPMS_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
+    shareOrDownloadFile(JSON.stringify(appData, null, 2), filename, 'application/json');
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed && Array.isArray(parsed.learners) && Array.isArray(parsed.activities) && Array.isArray(parsed.records)) {
+          appData = parsed;
+          saveData();
+          alert('Backup restored successfully!');
+        } else {
+          alert('Invalid backup file format.');
+        }
+      } catch (err) {
+        alert('Error reading backup file.');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  function exportGradeSheetCSV() {
+    const table = document.getElementById('summaryTable');
+    if (!table) {
+      alert('No grade sheet available to export.');
+      return;
+    }
+    const csv = [];
+    for (let i = 0; i < table.rows.length; i++) {
+      const row = table.rows[i];
+      const cols = [];
+      for (let j = 0; j < row.cells.length; j++) {
+        const cell = row.cells[j];
+        cols.push('"' + cell.innerText.replace(/\r?\n/g, ' ').replace(/"/g, '""').trim() + '"');
+      }
+      csv.push(cols.join(','));
+    }
+    const filename = 'Class_Grade_Sheet_' + new Date().toISOString().slice(0, 10) + '.csv';
+    shareOrDownloadFile(csv.join('\n'), filename, 'text/csv;charset=utf-8;');
+  }
+
+  // --- EVENT LISTENERS ---
+  function bindEvents() {
+    const nav = document.getElementById('mainNav');
+    nav.addEventListener('click', function(e) {
+      const btn = e.target.closest('button.nav-tab');
+      if (btn) {
+        switchTab(btn.getAttribute('data-tab'));
+      }
+    });
+
+    document.getElementById('btnExportBackup').addEventListener('click', exportBackup);
+    document.getElementById('btnTriggerImport').addEventListener('click', function() {
+      document.getElementById('importFile').click();
+    });
+    document.getElementById('importFile').addEventListener('change', importBackup);
+
+    document.getElementById('btnAssignSingle').addEventListener('click', assignToSingleLearner);
+    document.getElementById('btnAssignBulk').addEventListener('click', bulkAssignToAllLearners);
+    document.getElementById('filterLearner').addEventListener('change', renderRecords);
+    document.getElementById('filterActivity').addEventListener('change', renderRecords);
+
+    document.getElementById('recordsContainer').addEventListener('click', function(e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      if (action === 'rate') {
+        const recId = btn.getAttribute('data-rec');
+        const idx = parseInt(btn.getAttribute('data-idx'), 10);
+        const val = parseInt(btn.getAttribute('data-val'), 10);
+        setCriterionRating(recId, idx, val);
+      } else if (action === 'delete-record') {
+        deleteRecord(btn.getAttribute('data-id'));
+      }
+    });
+
+    document.getElementById('btnAddCriteria').addEventListener('click', function() {
+      addCriteriaRow('', '', '');
+    });
+    document.getElementById('btnSaveActivity').addEventListener('click', saveActivityTemplate);
+    document.getElementById('cancelActivityEditBtn').addEventListener('click', resetActivityForm);
+    document.getElementById('activitiesTableBody').addEventListener('click', function(e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+      if (action === 'edit-activity') editActivityTemplate(id);
+      if (action === 'delete-activity') deleteActivityTemplate(id);
+    });
+
+    document.getElementById('btnSaveLearner').addEventListener('click', saveLearner);
+    document.getElementById('cancelLearnerEditBtn').addEventListener('click', resetLearnerForm);
+    document.getElementById('learnersTableBody').addEventListener('click', function(e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+      if (action === 'edit-learner') editLearner(id);
+      if (action === 'delete-learner') deleteLearner(id);
+    });
+
+    document.getElementById('btnExportCSV').addEventListener('click', exportGradeSheetCSV);
+    document.getElementById('btnPrintSheet').addEventListener('click', function() {
+      window.print();
+    });
+  }
+
+  // --- INIT ---
+  loadData();
+  bindEvents();
+  resetLearnerForm();
+  resetActivityForm();
+  refreshAllUI();
+})();
+</script>
+
+</body>
+</html>
